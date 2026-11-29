@@ -6,7 +6,7 @@
 //
 //  Export from Blender: File → Export → glTF 2.0 → Format: glTF Binary (.glb)
 // ─────────────────────────────────────────────────────────────
-const V = 8; // bump this (and models.js?v= in index.html) after updating models
+const V = 9; // bump this (and models.js?v= in index.html) after updating models
 const m = (title, category, file, year, description) => ({
   title, category, year, description,
   src: `models/${file}.glb?v=${V}`,
@@ -15,9 +15,9 @@ const m = (title, category, file, year, description) => ({
 });
 
 window.MODELS = [
-  { ...m("Drip Candle", "Characters", "candle", 2026, "Rigged candle character with match-stick arms and an animated flame. Idle, wave, dance, cheer, spin, power-up, walk, run and jump."),
+  { ...m("Drip Candle", "Characters", "candle", 2026, "Rigged candle character with match-stick arms and an animated flame."),
     // rigged model: auto-fit frames it too close, so set the camera by hand
-    orbit: "20deg 78deg 6.5m", target: "0m 0.3m 0m", maxOrbit: "auto auto 20m" },
+    orbit: "20deg 78deg 4.2m", target: "0m 0.45m 0m", maxOrbit: "auto auto 20m" },
 
 
   m("Axe Sniper",          "Guns",      "axe_sniper", 2026, "Rune-engraved sniper rifle with a double axe head on the barrel."),

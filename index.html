@@ -145,7 +145,7 @@
     </aside>
   </main>
 
-  <script src="models.js?v=8"></script>
+  <script src="models.js?v=9"></script>
   <script>
     const models = window.MODELS || [];
     const viewer = document.getElementById("viewer");
@@ -219,6 +219,7 @@
         viewer.play();
         [...animsEl.children].forEach(b => b.classList.toggle("active", b.dataset.anim === name));
       };
+      if (names.length < 2) { play(start); animsEl.innerHTML = ""; return; }  // single clip: just play it, no buttons
       names.forEach(n => {
         const b = document.createElement("button");
         b.textContent = n.replace(/_/g, " ");
