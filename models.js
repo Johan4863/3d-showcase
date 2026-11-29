@@ -6,7 +6,7 @@
 //
 //  Export from Blender: File → Export → glTF 2.0 → Format: glTF Binary (.glb)
 // ─────────────────────────────────────────────────────────────
-const V = 8; // bump this after updating models so browsers fetch fresh files
+const V = 8; // bump this (and models.js?v= in index.html) after updating models
 const m = (title, category, file, year, description) => ({
   title, category, year, description,
   src: `models/${file}.glb?v=${V}`,
