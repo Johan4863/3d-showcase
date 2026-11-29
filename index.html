@@ -68,6 +68,13 @@
     }
     .controls button:hover, .controls button[aria-pressed="true"] { border-color: var(--accent); }
     .hint { position: absolute; top: 16px; right: 16px; font-size: 12px; color: var(--muted); }
+    .anims { position: absolute; top: 14px; left: 16px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 60%; }
+    .anims:empty { display: none; }
+    .anims button {
+      background: rgba(22,24,27,.85); color: var(--muted); border: 1px solid var(--line);
+      border-radius: 99px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .anims button.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 
     /* Sidebar list */
     aside { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
@@ -117,6 +124,7 @@
         interaction-prompt="none" autoplay>
       </model-viewer>
       <div class="hint">Drag to rotate · scroll to zoom</div>
+      <div class="anims" id="anims" aria-label="Animations"></div>
       <div class="stage-info">
         <div class="cat" id="info-cat"></div>
         <h1 id="info-title"></h1>
@@ -164,7 +172,7 @@
       document.getElementById("info-desc").textContent = m.description || "";
       const tags = document.getElementById("info-tags");
       tags.innerHTML = "";
-      [m.tris && `${m.tris} tris`, m.year, ...(m.tools || [])].filter(Boolean).forEach(t => {
+      [m.year, ...(m.tools || [])].filter(Boolean).forEach(t => {
         const s = document.createElement("span"); s.className = "tag"; s.textContent = t; tags.appendChild(s);
       });
       history.replaceState(null, "", "#" + encodeURIComponent(m.title));
@@ -186,7 +194,7 @@
         const text = document.createElement("div");
         text.innerHTML = `<h3></h3><small></small>`;
         text.querySelector("h3").textContent = m.title;
-        text.querySelector("small").textContent = [m.category, m.tris && `${m.tris} tris`].filter(Boolean).join(" · ");
+        text.querySelector("small").textContent = [m.category, m.year].filter(Boolean).join(" · ");
         li.append(thumb, text);
         li.onclick = () => select(m);
         li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(m); } };
@@ -194,6 +202,28 @@
       });
       document.getElementById("count").textContent = `${shown.length} of ${models.length} models`;
     }
+
+    // Animation buttons: shown only for models that contain animations.
+    const animsEl = document.getElementById("anims");
+    viewer.addEventListener("load", () => {
+      const names = viewer.availableAnimations || [];
+      animsEl.innerHTML = "";
+      if (!names.length) return;
+      const start = ["Idle", "Walk"].find(n => names.includes(n)) || names[0];
+      const play = name => {
+        viewer.animationName = name;
+        viewer.play();
+        [...animsEl.children].forEach(b => b.classList.toggle("active", b.dataset.anim === name));
+      };
+      names.forEach(n => {
+        const b = document.createElement("button");
+        b.textContent = n.replace(/_/g, " ");
+        b.dataset.anim = n;
+        b.onclick = () => play(n);
+        animsEl.appendChild(b);
+      });
+      play(start);
+    });
 
     const rotBtn = document.getElementById("btn-rotate");
     rotBtn.onclick = () => {
