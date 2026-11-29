@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jacob – 3D Models</title>
+  <meta name="description" content="Interactive showcase of 3D models by Jacob, made in Blender." />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg: #0e0f11;
+      --panel: #16181b;
+      --line: #26292e;
+      --text: #e8e6e1;
+      --muted: #8a8d93;
+      --accent: #f2a33a;
+      --radius: 10px;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 24px; border-bottom: 1px solid var(--line);
+    }
+    .brand { font-weight: 700; letter-spacing: .02em; }
+    .brand span { color: var(--muted); font-weight: 400; }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 18px; font-size: 14px; }
+    nav a:hover { color: var(--text); }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+    }
+
+    /* Stage */
+    .stage { position: relative; min-height: 60vh; background:
+      radial-gradient(ellipse at 50% 40%, #23262b 0%, var(--bg) 70%); }
+    model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+    .stage-info {
+      position: absolute; left: 16px; bottom: 16px; max-width: 460px;
+      padding: 14px 16px; border-radius: var(--radius);
+      background: rgba(14,15,17,.72); backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    .stage-info .cat { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+    .stage-info h1 { margin: 4px 0 6px; font-size: 28px; line-height: 1.15; }
+    .stage-info p { margin: 0 0 10px; color: var(--muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: rgba(14,15,17,.6); }
+    .controls {
+      position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px;
+    }
+    .controls button {
+      background: rgba(22,24,27,.85); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .controls button:hover, .controls button[aria-pressed="true"] { border-color: var(--accent); }
+    .hint { position: absolute; top: 16px; right: 16px; font-size: 12px; color: var(--muted); }
+
+    /* Sidebar list */
+    aside { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px; border-bottom: 1px solid var(--line); }
+    .filters button {
+      background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 99px;
+      padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .filters button.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+    .list { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; }
+    .item {
+      display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center;
+      padding: 8px; border-radius: var(--radius); cursor: pointer; border: 1px solid transparent;
+    }
+    .item:hover { background: #1c1f23; }
+    .item[aria-current="true"] { border-color: var(--accent); background: #1c1f23; }
+    .thumb {
+      width: 64px; height: 64px; border-radius: 8px; background: #0b0c0e center/cover no-repeat;
+      display: grid; place-items: center; color: var(--muted); font-size: 22px;
+    }
+    .item h3 { margin: 0; font-size: 14px; font-weight: 600; }
+    .item small { color: var(--muted); }
+    .count { padding: 12px 16px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+      .stage { min-height: 62vh; }
+      aside { border-left: 0; border-top: 1px solid var(--line); }
+      .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+      .stage-info h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Jacob <span>/ 3D modeler</span></div>
+    <nav>
+      <a href="https://github.com/Johan4863">GitHub</a>
+      <a href="https://johan4863.github.io/Website2/">Art portfolio</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Model viewer">
+      <model-viewer id="viewer"
+        camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500"
+        shadow-intensity="1" exposure="1" environment-image="neutral"
+        interaction-prompt="none" autoplay>
+      </model-viewer>
+      <div class="hint">Drag to rotate · scroll to zoom</div>
+      <div class="stage-info">
+        <div class="cat" id="info-cat"></div>
+        <h1 id="info-title"></h1>
+        <p id="info-desc"></p>
+        <div class="tags" id="info-tags"></div>
+      </div>
+      <div class="controls">
+        <button id="btn-rotate" aria-pressed="true">Auto-rotate</button>
+        <button id="btn-wire" aria-pressed="false">Neutral light</button>
+        <button id="btn-reset">Reset view</button>
+      </div>
+    </section>
+
+    <aside>
+      <div class="filters" id="filters"></div>
+      <ul class="list" id="list"></ul>
+      <div class="count" id="count"></div>
+    </aside>
+  </main>
+
+  <script src="models.js"></script>
+  <script>
+    const models = window.MODELS || [];
+    const viewer = document.getElementById("viewer");
+    const list = document.getElementById("list");
+    const filtersEl = document.getElementById("filters");
+    let filter = "All";
+    let current = null;
+
+    const categories = ["All", ...new Set(models.map(m => m.category).filter(Boolean))];
+    categories.forEach(cat => {
+      const b = document.createElement("button");
+      b.textContent = cat;
+      b.onclick = () => { filter = cat; render(); };
+      filtersEl.appendChild(b);
+    });
+
+    function select(m) {
+      current = m;
+      viewer.src = m.src;
+      viewer.poster = m.poster || "";
+      viewer.alt = m.title;
+      document.getElementById("info-cat").textContent = m.category || "";
+      document.getElementById("info-title").textContent = m.title;
+      document.getElementById("info-desc").textContent = m.description || "";
+      const tags = document.getElementById("info-tags");
+      tags.innerHTML = "";
+      [m.tris && `${m.tris} tris`, m.year, ...(m.tools || [])].filter(Boolean).forEach(t => {
+        const s = document.createElement("span"); s.className = "tag"; s.textContent = t; tags.appendChild(s);
+      });
+      history.replaceState(null, "", "#" + encodeURIComponent(m.title));
+      render();
+    }
+
+    function render() {
+      [...filtersEl.children].forEach(b => b.classList.toggle("active", b.textContent === filter));
+      const shown = models.filter(m => filter === "All" || m.category === filter);
+      list.innerHTML = "";
+      shown.forEach(m => {
+        const li = document.createElement("li");
+        li.className = "item";
+        li.tabIndex = 0;
+        li.setAttribute("aria-current", m === current);
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+        if (m.poster) thumb.style.backgroundImage = `url("${m.poster}")`; else thumb.textContent = "◆";
+        const text = document.createElement("div");
+        text.innerHTML = `<h3></h3><small></small>`;
+        text.querySelector("h3").textContent = m.title;
+        text.querySelector("small").textContent = [m.category, m.tris && `${m.tris} tris`].filter(Boolean).join(" · ");
+        li.append(thumb, text);
+        li.onclick = () => select(m);
+        li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(m); } };
+        list.appendChild(li);
+      });
+      document.getElementById("count").textContent = `${shown.length} of ${models.length} models`;
+    }
+
+    const rotBtn = document.getElementById("btn-rotate");
+    rotBtn.onclick = () => {
+      viewer.autoRotate = !viewer.autoRotate;
+      rotBtn.setAttribute("aria-pressed", viewer.autoRotate);
+    };
+    const lightBtn = document.getElementById("btn-wire");
+    lightBtn.onclick = () => {
+      const on = lightBtn.getAttribute("aria-pressed") !== "true";
+      viewer.environmentImage = on ? "legacy" : "neutral";
+      viewer.exposure = on ? 1.3 : 1;
+      lightBtn.setAttribute("aria-pressed", on);
+      lightBtn.textContent = on ? "Bright light" : "Neutral light";
+    };
+    document.getElementById("btn-reset").onclick = () => {
+      viewer.cameraOrbit = "auto auto auto";
+      viewer.fieldOfView = "auto";
+      viewer.jumpCameraToGoal();
+    };
+
+    const fromHash = decodeURIComponent(location.hash.slice(1));
+    if (models.length) select(models.find(m => m.title === fromHash) || models[0]);
+    else render();
+  </script>
+</body>
+</html>
