@@ -164,6 +164,10 @@
 
     function select(m) {
       current = m;
+      // optional per-model camera (rigged models can be framed wrong by auto-fit)
+      viewer.maxCameraOrbit = m.maxOrbit || "auto auto auto";
+      viewer.cameraOrbit = m.orbit || "0deg 75deg 105%";
+      viewer.cameraTarget = m.target || "auto auto auto";
       viewer.src = m.src;
       viewer.poster = m.poster || "";
       viewer.alt = m.title;
@@ -239,7 +243,8 @@
       lightBtn.textContent = on ? "Bright light" : "Neutral light";
     };
     document.getElementById("btn-reset").onclick = () => {
-      viewer.cameraOrbit = "auto auto auto";
+      viewer.cameraOrbit = (current && current.orbit) || "0deg 75deg 105%";
+      viewer.cameraTarget = (current && current.target) || "auto auto auto";
       viewer.fieldOfView = "auto";
       viewer.jumpCameraToGoal();
     };
