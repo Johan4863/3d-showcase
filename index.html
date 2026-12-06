@@ -224,6 +224,9 @@
 
   <script src="models.js?v=9"></script>
   <script>
+    // Set to true to show the Wireframe / Material buttons again
+    const SHOW_WIREFRAME = false;
+
     const models = window.MODELS || [];
     const $ = id => document.getElementById(id);
     const viewer = $("viewer"), grid = $("grid"), filtersEl = $("filters"), animsEl = $("anims");
@@ -306,6 +309,7 @@
       $("shade-wire").setAttribute("aria-pressed", wire);
       $("shade-mat").setAttribute("aria-pressed", !wire);
     }
+    if (!SHOW_WIREFRAME) document.querySelector(".shading").style.display = "none";
     $("shade-wire").onclick = () => { wire = true; applyWire(); };
     $("shade-mat").onclick = () => { wire = false; applyWire(); };
 
