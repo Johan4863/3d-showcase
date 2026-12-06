@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Jacob – 3D Models</title>
   <meta name="description" content="Stylised weapons, props and jewellery by Jacob, made in Blender. Rotate them in your browser." />
-  <meta name="theme-color" content="#0e0f11" />
+  <meta name="theme-color" content="#232323" />
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --bg: #0e0f11;
-      --panel: #15171a;
-      --line: #25282d;
-      --text: #ece9e3;
-      --muted: #8b8e94;
-      --accent: #f2a33a;
+      /* Blender dark theme */
+      --bg: #1d1d1d;
+      --panel: #2b2b2b;
+      --header: #232323;
+      --line: #3a3a3a;
+      --widget: #3d3d3d;
+      --text: #e5e5e5;
+      --muted: #9b9b9b;
+      --accent: #ffa028;   /* active object orange */
+      --blue: #4772b3;     /* toggled button blue */
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
@@ -22,15 +26,17 @@
     body {
       background: var(--bg);
       color: var(--text);
-      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
     button { font: inherit; color: inherit; cursor: pointer; }
 
     header {
       display: flex; align-items: center; justify-content: space-between;
-      height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line);
+      height: 44px; padding: 0 14px; background: var(--header); border-bottom: 1px solid #161616;
     }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand svg { width: 20px; height: 20px; }
     .brand { font-weight: 700; }
     .brand span { color: var(--muted); font-weight: 400; }
     header a { color: var(--muted); text-decoration: none; font-size: 14px; }
@@ -40,38 +46,62 @@
     .stage {
       position: relative;
       height: min(62svh, 110vw);
-      background: radial-gradient(ellipse at 50% 45%, #24272c 0%, var(--bg) 70%);
+      overflow: hidden;
+      background: linear-gradient(#454545, #2f2f2f 55%, #262626);  /* viewport gradient */
     }
-    model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+    model-viewer { position: relative; width: 100%; height: 100%; --poster-color: transparent; }
+
+    /* Blender-style floor grid with red X / green Y axis */
+    .floor {
+      position: absolute; left: -100%; right: -100%; top: 52%; height: 150%;
+      transform: perspective(380px) rotateX(72deg); transform-origin: 50% 0;
+      background:
+        linear-gradient(90deg, transparent calc(50% - 1px), #6e8a2e calc(50% - 1px), #6e8a2e calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(transparent 7px, #b8383f 7px, #b8383f 9px, transparent 9px) 0 0 / 100% 100% no-repeat,
+        linear-gradient(#484848 1px, transparent 1px) 0 8px / 40px 40px,
+        linear-gradient(90deg, #484848 1px, transparent 1px) 50% 0 / 40px 40px;
+      -webkit-mask-image: radial-gradient(ellipse 45% 70% at 50% 0, #000 30%, transparent 100%);
+              mask-image: radial-gradient(ellipse 45% 70% at 50% 0, #000 30%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* viewport overlay text + nav gizmo */
+    .overlay-text {
+      position: absolute; left: 12px; top: 10px; font-size: 12.5px; line-height: 1.45;
+      color: #dcdcdc; text-shadow: 0 1px 2px #000; pointer-events: none;
+    }
+    .gizmo { position: absolute; right: 10px; top: 8px; width: 76px; height: 76px; pointer-events: none; }
 
     .icon-btn {
       position: absolute; width: 40px; height: 40px; border-radius: 50%;
       display: grid; place-items: center;
-      background: rgba(21,23,26,.8); border: 1px solid var(--line);
-      backdrop-filter: blur(6px);
+      background: rgba(40,40,40,.85); border: 1px solid #555;
     }
-    .icon-btn:hover { border-color: var(--accent); }
+    .icon-btn:hover { background: #4a4a4a; }
     .icon-btn svg { width: 18px; height: 18px; }
     #prev { left: 12px; top: 50%; translate: 0 -50%; }
     #next { right: 12px; top: 50%; translate: 0 -50%; }
     #reset { right: 12px; bottom: 12px; }
 
-    .anims { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .anims { position: absolute; left: 12px; top: 54px; right: 100px; display: flex; flex-wrap: wrap; gap: 6px; }
     .anims:empty { display: none; }
 
     /* ---------- Info ---------- */
-    .info { padding: 16px; border-bottom: 1px solid var(--line); }
-    .info .meta { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
-    .info h1 { margin: 2px 0 4px; font-size: 22px; line-height: 1.2; }
-    .info p { margin: 0; color: var(--muted); }
+    .info {
+      display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; background: var(--header); border-bottom: 1px solid #161616;
+    }
+    .info h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; }
+    .info .meta { color: var(--muted); font-size: 13px; }
 
     /* ---------- Chips ---------- */
     .chip {
-      flex: none; padding: 6px 14px; border-radius: 99px;
-      background: rgba(21,23,26,.85); border: 1px solid var(--line);
-      color: var(--muted); font-size: 13px;
+      flex: none; padding: 5px 14px; border-radius: 5px;
+      background: var(--widget); border: 1px solid #222; color: #ddd; font-size: 13px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
     }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+    .chip:hover { background: #474747; }
+    .chip.active { background: var(--blue); color: #fff; }
 
     /* ---------- Gallery ---------- */
     .filters {
@@ -85,11 +115,11 @@
     .grid li { min-width: 0; }
     .card {
       display: block; width: 100%; padding: 0; text-align: left;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+      background: #252525; border: 2px solid #252525; border-radius: 6px; overflow: hidden;
     }
-    .card:hover { border-color: #3a3e44; }
+    .card:hover { border-color: #555; }
     .card[aria-current="true"] { border-color: var(--accent); }
-    .card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #0b0c0e; }
+    .card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #303030; }
     .card span {
       display: block; padding: 6px 8px; font-size: 12.5px; line-height: 1.3;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.3em + 12px);
@@ -101,30 +131,40 @@
       main { display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
       .viewer-col { display: flex; flex-direction: column; min-height: 0; }
       .stage { flex: 1; height: auto; }
-      .info { border-bottom: 0; border-top: 1px solid var(--line); padding: 18px 24px; }
-      .info h1 { font-size: 26px; }
-      aside { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; }
+      .info { border-bottom: 0; border-top: 1px solid #161616; padding: 14px 20px; }
+      .info h1 { font-size: 22px; }
+      aside { background: var(--panel); border-left: 1px solid #161616; overflow-y: auto; }
       .filters { flex-wrap: wrap; overflow: visible; position: sticky; top: 0; background: var(--panel); z-index: 1; }
       .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .card { background: var(--bg); }
       #prev { left: 16px; } #next { right: 16px; } #reset { right: 16px; bottom: 16px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">Jacob <span>/ 3D models</span></div>
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#ffa028" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg>Jacob <span>/ 3D models</span></div>
     <a href="https://github.com/Johan4863">GitHub ↗</a>
   </header>
 
   <main>
     <div class="viewer-col">
       <section class="stage" aria-label="Model viewer">
+        <div class="floor" aria-hidden="true"></div>
         <model-viewer id="viewer"
           camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2000"
           shadow-intensity="1" environment-image="neutral"
           interaction-prompt="none" autoplay>
         </model-viewer>
+        <div class="overlay-text" aria-hidden="true">User Perspective<br>(1) Collection | <span id="ov-name"></span></div>
+        <svg class="gizmo" viewBox="0 0 80 80" aria-hidden="true">
+          <g stroke-width="2.5"><line x1="40" y1="40" x2="66" y2="48" stroke="#e8424f"/><line x1="40" y1="40" x2="20" y2="52" stroke="#83b630"/><line x1="40" y1="40" x2="40" y2="12" stroke="#3a87e8"/></g>
+          <circle cx="14" cy="32" r="6" fill="#e8424f" opacity=".35"/><circle cx="60" cy="28" r="6" fill="#83b630" opacity=".35"/><circle cx="40" cy="68" r="6" fill="#3a87e8" opacity=".35"/>
+          <g font-size="9" font-weight="700" text-anchor="middle" fill="#111" font-family="system-ui">
+            <circle cx="66" cy="48" r="8" fill="#e8424f"/><text x="66" y="51">X</text>
+            <circle cx="20" cy="52" r="8" fill="#83b630"/><text x="20" y="55">Y</text>
+            <circle cx="40" cy="12" r="8" fill="#3a87e8"/><text x="40" y="15">Z</text>
+          </g>
+        </svg>
         <div class="anims" id="anims" aria-label="Animations"></div>
         <button class="icon-btn" id="prev" aria-label="Previous model">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -137,9 +177,8 @@
         </button>
       </section>
       <div class="info">
-        <div class="meta" id="info-meta"></div>
         <h1 id="info-title"></h1>
-        <p id="info-desc"></p>
+        <div class="meta" id="info-meta"></div>
       </div>
     </div>
 
@@ -183,7 +222,7 @@
       viewer.alt = m.title;
       $("info-meta").textContent = [m.category, m.year].filter(Boolean).join(" · ");
       $("info-title").textContent = m.title;
-      $("info-desc").textContent = m.description || "";
+      $("ov-name").textContent = m.title;
       history.replaceState(null, "", "#" + encodeURIComponent(m.title));
       render();
       // on phones the viewer sits above the grid: bring it back into view
