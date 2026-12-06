@@ -226,6 +226,8 @@
   <script>
     // Set to true to show the Wireframe / Material buttons again
     const SHOW_WIREFRAME = false;
+    // Set to true to show triangle counts next to the category
+    const SHOW_TRIS = false;
 
     const models = window.MODELS || [];
     const $ = id => document.getElementById(id);
@@ -318,7 +320,7 @@
       let tris = 0;
       eachMesh(o => { const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; });
       const meta = $("info-meta");
-      if (tris) meta.textContent = meta.dataset.base + " · " + fmt(Math.round(tris)) + " tris";
+      if (SHOW_TRIS && tris) meta.textContent = meta.dataset.base + " · " + fmt(Math.round(tris)) + " tris";
       if (wire) applyWire();
     });
 
