@@ -39,8 +39,15 @@
     .brand svg { width: 20px; height: 20px; }
     .brand { font-weight: 700; }
     .brand span { color: var(--muted); font-weight: 400; }
+    header nav { display: flex; align-items: center; gap: 14px; }
     header a { color: var(--muted); text-decoration: none; font-size: 14px; }
     header a:hover { color: var(--text); }
+    .contact {
+      display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 5px;
+      background: #5865f2; border: 0; color: #fff; font-size: 13px; font-weight: 600;
+    }
+    .contact:hover { background: #4752c4; }
+    .contact svg { width: 16px; height: 16px; }
 
     /* ---------- Viewer ---------- */
     .stage {
@@ -69,7 +76,20 @@
     .overlay-text {
       position: absolute; left: 12px; top: 10px; font-size: 12.5px; line-height: 1.45;
       color: #dcdcdc; text-shadow: 0 1px 2px #000; pointer-events: none;
+      max-width: calc(100% - 190px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .shading {
+      position: absolute; right: 96px; top: 12px; display: flex;
+      background: #1f1f1f; border: 1px solid #555; border-radius: 6px; overflow: hidden;
+    }
+    .shading button {
+      width: 34px; height: 30px; display: grid; place-items: center;
+      background: rgba(61,61,61,.9); border: 0; color: #ddd;
+    }
+    .shading button + button { border-left: 1px solid #222; }
+    .shading button:hover { background: #4a4a4a; }
+    .shading button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+    .shading svg { width: 17px; height: 17px; }
     .gizmo { position: absolute; right: 10px; top: 8px; width: 76px; height: 76px; pointer-events: none; }
 
     .icon-btn {
@@ -143,7 +163,13 @@
 <body>
   <header>
     <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#ffa028" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg>Jacob <span>/ 3D models</span></div>
-    <a href="https://github.com/Johan4863">GitHub ↗</a>
+    <nav>
+      <button class="contact" id="contact" title="Copy Discord username">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.7.1 18.2a19.7 19.7 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4-2 1 1.3 2a19.6 19.6 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.8ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
+        <span id="contact-text">jakob_1177</span>
+      </button>
+      <a href="https://github.com/Johan4863">GitHub ↗</a>
+    </nav>
   </header>
 
   <main>
@@ -156,6 +182,14 @@
           interaction-prompt="none" autoplay>
         </model-viewer>
         <div class="overlay-text" aria-hidden="true">User Perspective<br>(1) Collection | <span id="ov-name"></span></div>
+        <div class="shading" role="group" aria-label="Viewport shading">
+          <button id="shade-wire" aria-pressed="false" title="Wireframe" aria-label="Wireframe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><ellipse cx="12" cy="12" rx="3.5" ry="9"/></svg>
+          </button>
+          <button id="shade-mat" aria-pressed="true" title="Material preview" aria-label="Material preview">
+            <svg viewBox="0 0 24 24"><defs><radialGradient id="g" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#d59a4a"/><stop offset="1" stop-color="#5a3510"/></radialGradient></defs><circle cx="12" cy="12" r="9" fill="url(#g)"/></svg>
+          </button>
+        </div>
         <svg class="gizmo" viewBox="0 0 80 80" aria-hidden="true">
           <g stroke-width="2.5"><line x1="40" y1="40" x2="66" y2="48" stroke="#e8424f"/><line x1="40" y1="40" x2="20" y2="52" stroke="#83b630"/><line x1="40" y1="40" x2="40" y2="12" stroke="#3a87e8"/></g>
           <circle cx="14" cy="32" r="6" fill="#e8424f" opacity=".35"/><circle cx="60" cy="28" r="6" fill="#83b630" opacity=".35"/><circle cx="40" cy="68" r="6" fill="#3a87e8" opacity=".35"/>
@@ -221,6 +255,7 @@
       viewer.poster = m.poster || "";
       viewer.alt = m.title;
       $("info-meta").textContent = [m.category, m.year].filter(Boolean).join(" · ");
+      $("info-meta").dataset.base = $("info-meta").textContent;
       $("info-title").textContent = m.title;
       $("ov-name").textContent = m.title;
       history.replaceState(null, "", "#" + encodeURIComponent(m.title));
@@ -255,6 +290,40 @@
         grid.appendChild(li);
       });
     }
+
+    // three.js scene inside <model-viewer>, used for tri count + wireframe
+    const sceneOf = () => viewer[Object.getOwnPropertySymbols(viewer).find(s => s.description === "scene")];
+    let wire = false;
+
+    function eachMesh(fn) {
+      const sc = sceneOf();
+      if (sc && sc.model) sc.model.traverse(o => { if (o.isMesh) fn(o); });
+      return sc;
+    }
+    function applyWire() {
+      const sc = eachMesh(o => [].concat(o.material).forEach(mat => { mat.wireframe = wire; }));
+      if (sc) sc.queueRender();
+      $("shade-wire").setAttribute("aria-pressed", wire);
+      $("shade-mat").setAttribute("aria-pressed", !wire);
+    }
+    $("shade-wire").onclick = () => { wire = true; applyWire(); };
+    $("shade-mat").onclick = () => { wire = false; applyWire(); };
+
+    const fmt = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(n);
+    viewer.addEventListener("load", () => {
+      let tris = 0;
+      eachMesh(o => { const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; });
+      const meta = $("info-meta");
+      if (tris) meta.textContent = meta.dataset.base + " · " + fmt(Math.round(tris)) + " tris";
+      if (wire) applyWire();
+    });
+
+    // Discord contact: copy username
+    $("contact").onclick = async () => {
+      try { await navigator.clipboard.writeText("jakob_1177"); } catch (e) {}
+      $("contact-text").textContent = "Copied!";
+      setTimeout(() => { $("contact-text").textContent = "jakob_1177"; }, 1500);
+    };
 
     // Animation chips: only when a model has more than one clip
     viewer.addEventListener("load", () => {
