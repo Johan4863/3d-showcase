@@ -6,15 +6,19 @@
 //
 //  Export from Blender: File → Export → glTF 2.0 → Format: glTF Binary (.glb)
 // ─────────────────────────────────────────────────────────────
-const V = 9; // bump this (and models.js?v= in index.html) after updating models
+// Only these models are shown on the site, in this order (best first).
+// Add a file name to show a model, remove it to hide it. Files stay in the repo.
+const SHOW = ["candle", "axe_sniper", "gold_1", "gold_6"];
+
+const V = 10; // bump this (and models.js?v= in index.html) after updating models
 const m = (title, category, file, year, description) => ({
-  title, category, year, description,
+  title, category, year, description, file,
   src: `models/${file}.glb?v=${V}`,
   poster: `thumbs/${file}.png?v=${V}`,
   tools: ["Blender"],
 });
 
-window.MODELS = [
+const ALL = [
   { ...m("Drip Candle", "Characters", "candle", 2026, "Rigged candle character with match-stick arms and an animated flame."),
     // rigged model: auto-fit frames it too close, so set the camera by hand
     orbit: "20deg 78deg 4.2m", target: "0m 0.45m 0m", maxOrbit: "auto auto 20m" },
@@ -36,3 +40,5 @@ window.MODELS = [
   m("Dove Ring",          "Jewellery", "gold_5", 2026, "Rough stone band with a small dove."),
   m("Ember Ring",         "Jewellery", "gold_6", 2026, "Gold ring with a red lightning crystal."),
 ];
+
+window.MODELS = SHOW.map(f => ALL.find(x => x.file === f)).filter(Boolean);
